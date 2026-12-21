@@ -18,6 +18,9 @@ import java.util.stream.Collectors;
  */
 public class BridgeSerial extends NetworkBridge<Integer> {
 
+    /** Maximum time (ms) a write to the port may block before giving up. */
+    private final static int WRITE_TIMEOUT_MS = 1000;
+
     private final static List<Integer> SUPPORTED_BAUDS = Arrays.asList(9600,14400,19200,28800,38400,57600,115200);
     private final SerialPort serialPort;
     private Thread listenerThread = null;
@@ -43,7 +46,13 @@ public class BridgeSerial extends NetworkBridge<Integer> {
         // Set to semiblocking mode (will wait for up to 3200 milliseconds before returning nothing from a read)
         // This is just longer than the frequency of pings by default, so we should expect at least a pong
         // to read this often.
-        serialPort.setComPortTimeouts(SerialPort.TIMEOUT_READ_SEMI_BLOCKING, 3200, 0);
+        // Writes also get a timeout: without one, writeBytes() can block forever on a port that never
+        // accepts data (e.g. a Bluetooth COM port with no device on the other end). close() sends
+        // SYS_STOP from the GUI thread, so an endless write used to freeze the whole GUI.
+        serialPort.setComPortTimeouts(
+                SerialPort.TIMEOUT_READ_SEMI_BLOCKING | SerialPort.TIMEOUT_WRITE_BLOCKING,
+                3200,
+                WRITE_TIMEOUT_MS);
 
         // Create and start listener thread
         SerialListener listener = new SerialListener(serialPort, this);
@@ -70,7 +79,9 @@ public class BridgeSerial extends NetworkBridge<Integer> {
         } finally {
             serialPort.closePort();
             // Stop and cleanup listener thread
-            listenerThread.interrupt();
+            if (listenerThread != null) {
+                listenerThread.interrupt();
+            }
             listenerThread = null;
         }
     }
