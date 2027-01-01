@@ -14,6 +14,9 @@ jar {
 
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 
+// Build for Java 21 so the result runs on 21 and newer, whichever JDK builds it
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
+
 repositories {
     mavenCentral()
 }

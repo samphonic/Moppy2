@@ -11,11 +11,14 @@ application {
 }
 
 javafx {
-    version = '25.0.5'
+    version = '21.0.13.1'
     modules = ['javafx.controls', 'javafx.fxml']
 }
 
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+
+// Build for Java 21 so the result runs on 21 and newer, whichever JDK builds it
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
 
 // NetBeans will automatically add "run" and "debug" tasks relying on the
 // "mainClass" property. You may however define the property prior executing
