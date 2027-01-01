@@ -9,6 +9,8 @@ plugins {
 application {
     mainClass.set('com.moppy.control.MoppyControlGUI')
     applicationDefaultJvmArgs = [
+        // Lets Java 21 skip the options below that only newer versions know
+        '-XX:+IgnoreUnrecognizedVMOptions',
         '--enable-native-access=ALL-UNNAMED',
         '--sun-misc-unsafe-memory-access=allow',
         '-Dpolyglot.engine.WarnInterpreterOnly=false'
@@ -26,6 +28,9 @@ jar {
 }
 
 [compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
+
+// Build for Java 21 so the result runs on 21 and newer, whichever JDK builds it
+tasks.withType(JavaCompile).configureEach { options.release = 21 }
 
 distributions {
     main {
